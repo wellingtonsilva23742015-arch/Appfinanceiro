@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestão Financeira PRO</title>
+
+<!-- 📊 Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    min-height:100vh;
+    background:linear-gradient(-45deg,#0f172a,#2563eb,#7c3aed,#06b6d4);
+    background-size:400% 400%;
+    animation:gradientBG 12s ease infinite;
+    display:flex;
+    justify-content:center;
+    padding:20px;
+}
+
+@keyframes gradientBG{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.container{
+    width:100%;
+    max-width:1100px;
+    background:rgba(255,255,255,0.08);
+    backdrop-filter:blur(15px);
+    border-radius:30px;
+    padding:25px;
+    color:white;
+}
+
+/* 🚀 APOIO */
+.apoio{
+    text-align:center;
+    padding:20px;
+    background:rgba(255,255,255,0.12);
+    border-radius:20px;
+    margin-bottom:20px;
+}
+
+.btn-checkout{
+    display:inline-block;
+    margin-top:10px;
+    padding:15px 30px;
+    background:linear-gradient(45deg,#00c853,#00e676);
+    color:white;
+    font-weight:bold;
+    border-radius:15px;
+    text-decoration:none;
+}
+
+/* 📊 CARDS */
+.cards{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin:20px 0;
+}
+
+.card{
+    background:rgba(255,255,255,0.12);
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+}
+
+/* 📦 LAYOUT */
+.area{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+@media(max-width:900px){
+    .area{grid-template-columns:1fr;}
+}
+
+.box{
+    background:rgba(255,255,255,0.12);
+    padding:20px;
+    border-radius:20px;
+}
+
+/* INPUT */
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:10px;
+    background:rgba(255,255,255,0.2);
+    color:white;
+}
+
+/* BOTÕES */
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    margin:5px 0;
+}
+
+/* HISTÓRICO */
+.lista{
+    max-height:220px;
+    overflow:auto;
+}
+
+.item{
+    display:flex;
+    justify-content:space-between;
+    padding:10px;
+    margin-bottom:5px;
+    border-radius:10px;
+    background:rgba(255,255,255,0.1);
+}
+
+.entrada{color:#4ade80;}
+.saida{color:#f87171;}
+
+/* CALCULADORA */
+.teclado{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:8px;
+    margin-top:10px;
+}
+
+.teclado button{
+    padding:10px;
+    font-size:16px;
+}
+
+.resultado{
+    text-align:center;
+    font-size:22px;
+    margin-top:10px;
+}
+
+/* GRÁFICOS */
+canvas{
+    margin-top:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- 🚀 APOIO -->
+<div class="apoio">
+    <h2>🚀 Apoie o Projeto</h2>
+    <p>Ajude a manter o sistema atualizado</p>
+    <a class="btn-checkout" href="https://mpago.la/1Rjbvzb" target="_blank">
+        💚 Apoiar via Mercado Pago
+    </a>
+</div>
+
+<!-- 📊 CARDS -->
+<div class="cards">
+    <div class="card">
+        <h3>Saldo</h3>
+        <p id="saldo">R$ 0,00</p>
+    </div>
+    <div class="card">
+        <h3>Entradas</h3>
+        <p id="entradas">R$ 0,00</p>
+    </div>
+    <div class="card">
+        <h3>Saídas</h3>
+        <p id="saidas">R$ 0,00</p>
+    </div>
+</div>
+
+<!-- 📦 ÁREA PRINCIPAL -->
+<div class="area">
+
+<!-- MOVIMENTAÇÃO -->
+<div class="box">
+<h3>Movimentação</h3>
+
+<input id="descricao" placeholder="Descrição">
+<input id="valor" placeholder="Valor">
+
+<button onclick="entrada()">➕ Entrada</button>
+<button onclick="saida()">➖ Saída</button>
+</div>
+
+<!-- CALCULADORA -->
+<div class="box">
+<h3>🧮 Calculadora</h3>
+
+<input id="calc" placeholder="Ex: 100+200-50">
+
+<div class="teclado">
+<button onclick="add('7')">7</button>
+<button onclick="add('8')">8</button>
+<button onclick="add('9')">9</button>
+<button onclick="add('/')">÷</button>
+
+<button onclick="add('4')">4</button>
+<button onclick="add('5')">5</button>
+<button onclick="add('6')">6</button>
+<button onclick="add('*')">×</button>
+
+<button onclick="add('1')">1</button>
+<button onclick="add('2')">2</button>
+<button onclick="add('3')">3</button>
+<button onclick="add('-')">−</button>
+
+<button onclick="add('0')">0</button>
+<button onclick="add('.')">.</button>
+<button onclick="limpar()">C</button>
+<button onclick="add('+')">+</button>
+</div>
+
+<button onclick="calcular()">Calcular</button>
+
+<div class="resultado" id="resultado">R$ 0,00</div>
+</div>
+
+</div>
+
+<!-- 📋 HISTÓRICO -->
+<div class="box" style="margin-top:20px;">
+<h3>📋 Histórico Financeiro</h3>
+<div id="lista" class="lista"></div>
+</div>
+
+<!-- 📊 GRÁFICOS (DASHBOARD) -->
+<div class="box" style="margin-top:20px;">
+<h3>📊 Dashboard Financeiro</h3>
+
+<canvas id="graficoLinha"></canvas>
+<br><br>
+<canvas id="graficoPizza"></canvas>
+</div>
+
+</div>
+
+<script>
+
+/* ======================
+   📦 DADOS (PERMANENTE)
+====================== */
+
+let data = JSON.parse(localStorage.getItem("financeiroPRO")) || {
+    saldo:0,
+    entradas:0,
+    saidas:0,
+    historico:[]
+};
+
+let chartLinha;
+let chartPizza;
+
+/* ======================
+   💾 SALVAR
+====================== */
+
+function salvar(){
+    localStorage.setItem("financeiroPRO", JSON.stringify(data));
+}
+
+/* ======================
+   💰 FORMATAR
+====================== */
+
+function f(v){
+    return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+
+/* ======================
+   📊 RENDER
+====================== */
+
+function render(){
+
+    document.getElementById("saldo").innerText = f(data.saldo);
+    document.getElementById("entradas").innerText = f(data.entradas);
+    document.getElementById("saidas").innerText = f(data.saidas);
+
+    let lista = document.getElementById("lista");
+    lista.innerHTML = "";
+
+    data.historico.slice().reverse().forEach(i=>{
+        let div = document.createElement("div");
+        div.className = "item";
+
+        div.innerHTML = `
+            <span>${i.desc}</span>
+            <span class="${i.tipo}">
+                ${f(i.valor)}
+            </span>
+        `;
+        lista.appendChild(div);
+    });
+
+    atualizarGraficos();
+}
+
+/* ======================
+   ➕ ENTRADA
+====================== */
+
+function entrada(){
+
+    let d = document.getElementById("descricao").value;
+    let v = parseFloat(document.getElementById("valor").value);
+
+    if(!d || isNaN(v)) return alert("Preencha tudo");
+
+    data.saldo += v;
+    data.entradas += v;
+
+    data.historico.push({desc:d,valor:v,tipo:"entrada"});
+
+    salvar();
+    render();
+}
+
+/* ======================
+   ➖ SAÍDA
+====================== */
+
+function saida(){
+
+    let d = document.getElementById("descricao").value;
+    let v = parseFloat(document.getElementById("valor").value);
+
+    if(!d || isNaN(v)) return alert("Preencha tudo");
+
+    data.saldo -= v;
+    data.saidas += v;
+
+    data.historico.push({desc:d,valor:v,tipo:"saida"});
+
+    salvar();
+    render();
+}
+
+/* ======================
+   🧮 CALCULADORA
+====================== */
+
+function add(v){
+    document.getElementById("calc").value += v;
+}
+
+function limpar(){
+    document.getElementById("calc").value = "";
+    document.getElementById("resultado").innerText = "R$ 0,00";
+}
+
+function calcular(){
+    try{
+        let r = eval(document.getElementById("calc").value);
+        document.getElementById("resultado").innerText = f(r);
+    }catch{
+        alert("Conta inválida");
+    }
+}
+
+/* ======================
+   📊 GRÁFICOS
+====================== */
+
+function atualizarGraficos(){
+
+    let acumulado = 0;
+    let saldos = [];
+
+    data.historico.forEach(i=>{
+        if(i.tipo === "entrada") acumulado += i.valor;
+        else acumulado -= i.valor;
+        saldos.push(acumulado);
+    });
+
+    let labels = data.historico.map((_,i)=>"Mov " + (i+1));
+
+    if(chartLinha) chartLinha.destroy();
+
+    chartLinha = new Chart(document.getElementById("graficoLinha"),{
+        type:"line",
+        data:{
+            labels,
+            datasets:[{
+                label:"Saldo",
+                data:saldos,
+                borderColor:"#00e676",
+                fill:true,
+                tension:0.3
+            }]
+        }
+    });
+
+    if(chartPizza) chartPizza.destroy();
+
+    chartPizza = new Chart(document.getElementById("graficoPizza"),{
+        type:"pie",
+        data:{
+            labels:["Entradas","Saídas"],
+            datasets:[{
+                data:[data.entradas,data.saidas],
+                backgroundColor:["#4ade80","#f87171"]
+            }]
+        }
+    });
+}
+
+/* ======================
+   INIT
+====================== */
+
+render();
+
+</script>
+
+</body>
+</html>
